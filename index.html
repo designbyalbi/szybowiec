@@ -2410,7 +2410,8 @@ const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 const I={home:ic('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),cats:ic('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),exam:ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),prog:ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),me:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),arr:ic('<path d="M7 17L17 7M8 7h9v9"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>')};
 try{const th=localStorage.getItem('aq_th');if(th)document.documentElement.dataset.theme=th}catch(e){}
 const pool=m=>Q.filter(q=>m==='due'?P[q.id]&&due(P[q.id]):m==='new'?!P[q.id]:true);
-function rec(q,ok){const p=P[q.id]||{b:1,n:0,w:0};p.n++;if(ok)p.b=Math.min(5,p.b+1);else{p.b=1;p.w++}p.t=Date.now();P[q.id]=p;const d=D[day()]||{n:0,ok:0};d.n++;if(ok)d.ok++;D[day()]=d;LS.set('aq2_p',P);LS.set('aq2_d',D)}
+Object.values(P).forEach(p=>{if(p.b>=2&&p.b<4)p.b=4});
+function rec(q,ok){const p=P[q.id]||{b:1,n:0,w:0};p.n++;if(ok)p.b=Math.min(5,Math.max(4,p.b+1));else{p.b=1;p.w++}p.t=Date.now();P[q.id]=p;const d=D[day()]||{n:0,ok:0};d.n++;if(ok)d.ok++;D[day()]=d;LS.set('aq2_p',P);LS.set('aq2_d',D)}
 function streak(){let s=0,o=(D[day()]||{}).n?0:1;while((D[day(o)]||{}).n){s++;o++}return s}
 function week(){let n=0,ok=0;for(let i=0;i<7;i++){const d=D[day(i)];if(d){n+=d.n;ok+=d.ok}}return{n,ok,pc:n?Math.round(ok/n*100):0}}
 function chart(){const v=[],l=[];for(let i=6;i>=0;i--){v.push((D[day(i)]||{}).n||0);l.push(['Nd','Pn','Wt','Śr','Cz','Pt','So'][new Date(Date.now()-i*DAY).getDay()])}
