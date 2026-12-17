@@ -42,7 +42,7 @@ h1{font-size:20px;font-weight:500;margin:22px 0 6px}.sub,.row{display:flex;justi
 .btn{display:block;width:100%;border:0;border-radius:18px;padding:15px;background:var(--blue);color:#fff;font-weight:600;font-size:16px;margin-top:12px}.btn.ghost{background:var(--soft);color:var(--ink)}.btn:disabled{opacity:.4}
 .rw{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);margin-top:6px}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:8px;border-radius:40px;background:var(--card);box-shadow:0 8px 30px rgba(0,0,0,.14);z-index:5}
-.nav button{width:52px;height:52px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);display:grid;place-items:center}.nav .on{background:#e9f8b4;color:#14161a}
+.nav button{width:48px;height:48px;border-radius:50%;border:0;background:var(--soft);color:var(--mut);display:grid;place-items:center}.nav .on{background:#e9f8b4;color:#14161a}
 .top{display:flex;justify-content:space-between;align-items:center}.pill{padding:6px 12px;border-radius:20px;background:var(--card);font-size:14px;font-weight:600}
 .bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .q{font-size:19px;font-weight:600;margin:12px 0 6px}
@@ -2407,9 +2407,10 @@ const lim=()=>S.sc||Infinity;
 const scSel=()=>`<div class="pan"><b>Ile pytań w serii</b><div class="pl">${[[20,'20'],[50,'50'],[0,'Wszystkie']].map(([n,t])=>`<button class="chip ${n==S.sc?'on':''}" data-a="sc" data-v="${n}">${t}</button>`).join('')}</div></div>`;
 const day=(o=0)=>{const d=new Date(Date.now()-o*DAY);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
-const I={home:ic('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),cats:ic('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),exam:ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),prog:ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),me:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),arr:ic('<path d="M7 17L17 7M8 7h9v9"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>')};
+const I={home:ic('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),cats:ic('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>'),exam:ic('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),mast:ic('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),prog:ic('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'),me:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),arr:ic('<path d="M7 17L17 7M8 7h9v9"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>')};
 try{const th=localStorage.getItem('aq_th');if(th)document.documentElement.dataset.theme=th}catch(e){}
-const pool=m=>Q.filter(q=>m==='due'?P[q.id]&&due(P[q.id]):m==='new'?!P[q.id]:true);
+const isM=q=>!!(P[q.id]&&P[q.id].b>=4);
+const pool=m=>Q.filter(q=>m==='due'?P[q.id]&&!isM(q)&&due(P[q.id]):m==='new'?!P[q.id]:m==='mast'?isM(q):!isM(q));
 Object.values(P).forEach(p=>{if(p.b>=2&&p.b<4)p.b=4});
 function rec(q,ok){const p=P[q.id]||{b:1,n:0,w:0};p.n++;if(ok)p.b=Math.min(5,Math.max(4,p.b+1));else{p.b=1;p.w++}p.t=Date.now();P[q.id]=p;const d=D[day()]||{n:0,ok:0};d.n++;if(ok)d.ok++;D[day()]=d;LS.set('aq2_p',P);LS.set('aq2_d',D)}
 function streak(){let s=0,o=(D[day()]||{}).n?0:1;while((D[day(o)]||{}).n){s++;o++}return s}
@@ -2425,6 +2426,10 @@ function tHome(){const du=pool('due').length,nw=pool('new').length;
 ${scSel()}<div class="pan"><div class="row"><span>Odpowiedzi w tym tygodniu</span><span class="bg">${week().n}</span></div>${chart()}</div>`}
 function tCats(){return`<h1>Kategorie</h1><div class="sub"><span>Wybierz dział do nauki</span></div>${scSel()}<div class="g2">${cats().map((c,i)=>{const L=Q.filter(q=>q.cat===c),m=L.filter(q=>P[q.id]&&P[q.id].b>=4).length;
  return`<div class="t ${i==0?'b':i%3==1?'l':''}" data-a="cat" data-v="${esc(c)}"><b>${esc(c)}</b><div class="n">${L.length}</div><div class="s">Opanowane: ${Math.round(m/L.length*100)}%</div></div>`}).join('')}</div>`}
+function tMast(){const L=pool('mast');
+ return`<h1>Opanowane</h1><div class="sub"><span>${L.length} z ${Q.length} pytań</span></div>${scSel()}
+<div class="big"><h3>Ćwicz od nowa</h3><button class="arr" data-a="mall">${I.arr}</button><div class="n">${L.length}</div><p>${L.length?'Wszystkie opanowane pytania':'Jeszcze nic nie opanowałeś'}</p></div>
+<div class="g2">${cats().map((c,i)=>{const n=L.filter(q=>q.cat===c).length;return`<div class="t ${i==0?'b':i%3==1?'l':''}" data-a="mcat" data-v="${esc(c)}"><b>${esc(c)}</b><div class="n">${n}</div><div class="s">opanowanych</div></div>`}).join('')}</div>`}
 function tExam(){return`<h1>Egzamin próbny</h1><div class="sub"><span>1,5 min na pytanie · zaliczenie od 75%</span></div>
 <div class="pan"><b>Liczba pytań</b><div class="pl">${[10,20,40,60].map(n=>`<button class="chip ${n==S.cnt?'on':''}" data-a="cnt" data-v="${n}">${n}</button>`).join('')}</div><button class="btn" data-a="exam">Rozpocznij egzamin</button></div>
 <div class="pan"><b>Ostatnie wyniki</b>${H.length?H.slice(-6).reverse().map(h=>`<div class="rw"><span>${new Date(h.t).toLocaleDateString('pl-PL')}</span><span>${h.ok}/${h.n}</span><b class="${h.pc>=75?'g':'r'}">${h.pc}%</b></div>`).join(''):'<p class="mut">Jeszcze nie było egzaminu.</p>'}</div>`}
@@ -2447,8 +2452,8 @@ function res(){const s=S.ses,n=s.items.length,ok=s.items.filter(x=>x.pick===x.q.
 ${bad.length?`<div class="pan"><b>Do poprawy (${bad.length})</b>${bad.map(x=>`<div class="rv"><p class="q" style="font-size:16px">${esc(x.q.q)}</p><p class="mut">Twoja: ${x.pick==null?'brak odpowiedzi':esc(x.q.a[x.pick])}</p><p class="gd">Poprawna: ${esc(x.q.a[x.q.c])}</p></div>`).join('')}<button class="btn" data-a="redo">Powtórz błędne</button></div>`:''}
 <button class="btn ghost" data-a="quit">Wróć do dashboardu</button>`}
 function render(){clearInterval(T);const se=S.v!=='tab';$('#nav').style.display=se?'none':'flex';$('#hd').style.display=se?'none':'flex';$('#stk').textContent='🔥'+streak();
- $('#nav').innerHTML=['home','cats','exam','prog','me'].map(t=>`<button class="${S.tab===t?'on':''}" data-a="tab" data-v="${t}" aria-label="${t}">${I[t]}</button>`).join('');
- app.innerHTML=(S.v==='sess'?sess:S.v==='res'?res:{home:tHome,cats:tCats,exam:tExam,prog:tProg,me:tMe}[S.tab])();scrollTo(0,0);
+ $('#nav').innerHTML=['home','cats','mast','exam','prog','me'].map(t=>`<button class="${S.tab===t?'on':''}" data-a="tab" data-v="${t}" aria-label="${t}">${I[t]}</button>`).join('');
+ app.innerHTML=(S.v==='sess'?sess:S.v==='res'?res:{home:tHome,cats:tCats,mast:tMast,exam:tExam,prog:tProg,me:tMe}[S.tab])();scrollTo(0,0);
  if(S.v==='sess'&&S.ses.type==='exam'){tick();T=setInterval(tick,500)}}
 function tick(){const l=S.ses.end-Date.now();if(l<=0)return finish();const e=$('#tm');if(e)e.textContent=Math.floor(l/6e4)+':'+String(Math.floor(l/1e3)%60).padStart(2,'0')}
 function start(type,L){if(!L.length){toast('Brak pytań w tym zestawie');return}S.ses={type,i:0,end:type==='exam'?Date.now()+L.length*9e4:0,items:L.map(q=>({q,ord:sh(q.a.map((_,i)=>i)),pick:null}))};S.v='sess';render()}
@@ -2456,8 +2461,9 @@ function finish(){clearInterval(T);const s=S.ses;if(s.type==='exam'){let ok=0;s.
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)};
 const A={tab:v=>{S.tab=v;S.v='tab';render()},cnt:v=>{S.cnt=+v;render()},sc:v=>{S.sc=+v;LS.set('aq2_sc',S.sc);render()},mo:v=>{S.mo+=+v;render()},
  theme:()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';try{localStorage.setItem('aq_th',r.dataset.theme)}catch(e){}},
- smart:()=>{let L=pool('due');if(L.length<10)L=L.concat(sh(pool('new')).slice(0,10-L.length));start('study',sh(L.length?L:Q).slice(0,20))},
- due:()=>start('study',sh(pool('due')).slice(0,lim())),new:()=>start('study',sh(pool('new')).slice(0,lim())),cat:v=>start('study',sh(Q.filter(q=>q.cat===v)).slice(0,lim())),
+ smart:()=>{let L=pool('due');if(L.length<10)L=L.concat(sh(pool('new')).slice(0,10-L.length));if(!L.length)L=pool('learn');start('study',sh(L.length?L:Q).slice(0,20))},
+ due:()=>start('study',sh(pool('due')).slice(0,lim())),new:()=>start('study',sh(pool('new')).slice(0,lim())),cat:v=>{const L=Q.filter(q=>q.cat===v&&!isM(q));if(!L.length){toast('Wszystko opanowane 🎉 Ćwicz od nowa w zakładce ✓');return}start('study',sh(L).slice(0,lim()))},
+ mall:()=>start('study',sh(pool('mast')).slice(0,lim())),mcat:v=>start('study',sh(Q.filter(q=>q.cat===v&&isM(q))).slice(0,lim())),
  exam:()=>start('exam',sh(Q).slice(0,S.cnt)),
  pick:v=>{const s=S.ses,it=s.items[s.i];if(s.type==='study'){if(it.pick!=null)return;it.pick=+v;rec(it.q,it.pick===it.q.c)}else it.pick=+v;render()},
  next:()=>{S.ses.i++;render()},prev:()=>{S.ses.i--;render()},finish,quit:()=>{clearInterval(T);S.v='tab';render()},
